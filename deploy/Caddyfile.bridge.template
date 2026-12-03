@@ -1,0 +1,70 @@
+{
+    admin off
+    persist_config off
+    https_port 8443
+    auto_https disable_redirects
+    servers {
+        protocols h1 h2
+        strict_sni_host on
+        max_header_size 16KB
+        timeouts {
+            read_header 10s
+            read_body 60s
+            write 120s
+            idle 120s
+        }
+    }
+    log default {
+        exclude http.log.error
+    }
+}
+
+https://__HOSTNAME__ {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            disable_http_challenge
+            alt_tlsalpn_port 8443
+        }
+    }
+    @archive_upload {
+        method POST
+        path /api/v1/archive/import
+    }
+    handle @archive_upload {
+        request_body {
+            max_size 17825792
+        }
+        reverse_proxy bot:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 110s
+            }
+        }
+    }
+    @voice_upload {
+        method POST
+        path /api/v1/voice/transcribe
+    }
+    handle @voice_upload {
+        request_body {
+            max_size 6291456
+        }
+        reverse_proxy bot:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 110s
+            }
+        }
+    }
+    handle {
+        request_body {
+            max_size 16384
+        }
+        reverse_proxy bot:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 110s
+            }
+        }
+    }
+}

@@ -1,0 +1,34 @@
+title = "Telegram Secretary secret detection"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "secretary-telegram-token"
+description = "Telegram bot token"
+regex = '''\b[0-9]{6,}:[A-Za-z0-9_-]{25,}\b'''
+
+[[rules]]
+id = "secretary-openai-key"
+description = "OpenAI API key"
+regex = '''\bsk-[A-Za-z0-9_-]{20,}\b'''
+
+[[rules]]
+id = "secretary-xai-key"
+description = "xAI API key"
+regex = '''\bxai-[A-Za-z0-9_-]{32,}\b'''
+
+[[rules]]
+id = "secretary-google-refresh-token"
+description = "Google OAuth refresh token"
+regex = '''\b1//[0-9A-Za-z_-]{20,}'''
+
+[[rules]]
+id = "secretary-google-access-token"
+description = "Google OAuth access token"
+regex = '''\bya29\.[0-9A-Za-z_.-]{20,}'''
+
+[[rules]]
+id = "secretary-google-client-secret"
+description = "Google OAuth client secret"
+regex = '''\bGOCSPX-[0-9A-Za-z_-]{20,}\b'''

@@ -1,0 +1,67 @@
+name: secretary-staging
+services:
+  bot:
+    image: ${SECRETARY_IMAGE:?Set the tested image ID or digest}
+    pull_policy: never
+    user: "10001:10001"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 45s
+    environment:
+      SECRETARY_ENV: staging
+      EXPECTED_BOT_ID: ${STAGING_BOT_ID:?Set the separate staging bot ID}
+      TELEGRAM_BOT_TOKEN_FILE: /run/secrets/telegram_bot_token
+      OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
+      XAI_API_KEY_FILE: /run/secrets/xai_api_key
+      GOOGLE_CREDENTIALS_FILE: /run/secrets/google_credentials
+      SECRETARY_GOOGLE_ENABLED: ${SECRETARY_GOOGLE_ENABLED:-0}
+      SECRETARY_GOOGLE_EXPECTED_ACCOUNT: ${SECRETARY_GOOGLE_EXPECTED_ACCOUNT:-}
+      SECRETARY_GOOGLE_EXPECTED_PROJECT: ${SECRETARY_GOOGLE_EXPECTED_PROJECT:-}
+      SECRETARY_GROK_ENABLED: ${SECRETARY_GROK_ENABLED:-0}
+      SECRETARY_HEALTH_FILE: /tmp/secretary-polling-health
+      SECRETARY_REPLY_DELAY_SECONDS: ${SECRETARY_REPLY_DELAY_SECONDS:-15}
+      SECRETARY_OWNER_PAUSE_SECONDS: ${SECRETARY_OWNER_PAUSE_SECONDS:-900}
+      SECRETARY_AI_MAX_OUTPUT_TOKENS: ${SECRETARY_AI_MAX_OUTPUT_TOKENS:-1024}
+      SECRETARY_AI_TIMEOUT_SECONDS: ${SECRETARY_AI_TIMEOUT_SECONDS:-45}
+      SECRETARY_AI_TOTAL_TIMEOUT_SECONDS: ${SECRETARY_AI_TOTAL_TIMEOUT_SECONDS:-30}
+      SECRETARY_VOICE_ENABLED: ${SECRETARY_VOICE_ENABLED:-0}
+      SECRETARY_VOICE_DAILY_SECONDS: ${SECRETARY_VOICE_DAILY_SECONDS:-600}
+      SECRETARY_OWNER_ASK_ENABLED: ${SECRETARY_OWNER_ASK_ENABLED:-0}
+      SECRETARY_OWNER_COMPLEX_MODEL: ${SECRETARY_OWNER_COMPLEX_MODEL:-}
+      SECRETARY_OWNER_COMPLEX_THRESHOLD_CHARS: ${SECRETARY_OWNER_COMPLEX_THRESHOLD_CHARS:-2000}
+      SECRETARY_OWNER_MAX_OUTPUT_TOKENS: ${SECRETARY_OWNER_MAX_OUTPUT_TOKENS:-1024}
+      SECRETARY_OWNER_COMPLEX_MAX_OUTPUT_TOKENS: ${SECRETARY_OWNER_COMPLEX_MAX_OUTPUT_TOKENS:-2048}
+      SECRETARY_OWNER_REQUEST_TIMEOUT_SECONDS: ${SECRETARY_OWNER_REQUEST_TIMEOUT_SECONDS:-30}
+    secrets:
+      - telegram_bot_token
+      - openai_api_key
+      - xai_api_key
+      - google_credentials
+    volumes:
+      - staging_data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+
+secrets:
+  telegram_bot_token:
+    file: ${STAGING_SECRETS_DIR:?Set a private directory outside the repository}/telegram_bot_token
+  openai_api_key:
+    file: ${STAGING_SECRETS_DIR:?Set a private directory outside the repository}/openai_api_key
+  xai_api_key:
+    file: ${STAGING_SECRETS_DIR:?Set a private directory outside the repository}/xai_api_key
+  google_credentials:
+    file: ${STAGING_SECRETS_DIR:?Set a private directory outside the repository}/google_credentials
+
+volumes:
+  staging_data:

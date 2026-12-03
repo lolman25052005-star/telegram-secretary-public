@@ -1,0 +1,38 @@
+{
+  "services": {
+    "bot": {
+      "environment": {
+        "SECRETARY_MINIAPP_ENABLED": "1",
+        "SECRETARY_MINIAPP_BIND": "0.0.0.0",
+        "SECRETARY_MINIAPP_ORIGIN": "__ORIGIN__",
+        "SECRETARY_MINIAPP_URL": "__ORIGIN__/miniapp/"
+      },
+      "networks": ["miniapp_backend"]
+    },
+    "miniapp_https": {
+      "image": "__CADDY_IMAGE__",
+      "pull_policy": "never",
+      "user": "10001:10001",
+      "read_only": true,
+      "restart": "unless-stopped",
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges:true"],
+      "command": ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"],
+      "depends_on": {"bot": {"condition": "service_healthy"}},
+      "networks": ["miniapp_backend"],
+      "ports": [{"host_ip": "127.0.0.1", "published": "8443", "target": 8443, "protocol": "tcp"}],
+      "environment": {"XDG_CONFIG_HOME": "/config", "XDG_DATA_HOME": "/data"},
+      "tmpfs": ["/tmp:rw,noexec,nosuid,size=8m,mode=1777", "/config:rw,noexec,nosuid,size=4m,mode=0700,uid=10001,gid=10001"],
+      "pids_limit": 32,
+      "mem_limit": "192m",
+      "cpus": 0.5,
+      "volumes": [
+        {"type": "bind", "source": "__CADDYFILE__", "target": "/etc/caddy/Caddyfile", "read_only": true, "bind": {"create_host_path": false}},
+        {"type": "volume", "source": "miniapp_caddy_data", "target": "/data", "volume": {"nocopy": true}}
+      ],
+      "logging": {"driver": "json-file", "options": {"max-size": "2m", "max-file": "2"}}
+    }
+  },
+  "networks": {"miniapp_backend": {"driver": "bridge"}},
+  "volumes": {"miniapp_caddy_data": {"external": true, "name": "__CERTIFICATE_VOLUME__"}}
+}

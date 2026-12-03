@@ -1,0 +1,23 @@
+# Optional overlay for the tested image, never enabled by the base configuration.
+# Use after compose.staging.yml and existing host-specific overlays.
+# The secret file is provisioned on the target host, outside this repository.
+services:
+  bot:
+    environment:
+      SECRETARY_TEXT_PROVIDER: claude
+      ANTHROPIC_API_KEY_FILE: /run/secrets/anthropic_api_key
+      ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
+      SECRETARY_CLAUDE_DEFAULT_MODEL: ${SECRETARY_CLAUDE_DEFAULT_MODEL:-claude-opus-5-5}
+      SECRETARY_CLAUDE_COMPLEX_MODEL: ${SECRETARY_CLAUDE_COMPLEX_MODEL:-claude-fable-5-1}
+      SECRETARY_OWNER_COMPLEX_MODEL: gpt-5.6-sol
+      SECRETARY_UNLIMITED_TEXT_BUDGET: ${SECRETARY_UNLIMITED_TEXT_BUDGET:-1}
+      SECRETARY_CLAUDE_REPLY_TIMEOUT_SECONDS: ${SECRETARY_CLAUDE_REPLY_TIMEOUT_SECONDS:-80}
+      SECRETARY_CLAUDE_BASE_USD: '120'
+      SECRETARY_CLAUDE_LIMIT_USD: '140'
+      SECRETARY_CLAUDE_CACHE_TTL: 5m
+      SECRETARY_PUBLIC_WEB_SEARCH: ${SECRETARY_PUBLIC_WEB_SEARCH:-0}
+    secrets:
+      - anthropic_api_key
+secrets:
+  anthropic_api_key:
+    file: ${STAGING_SECRETS_DIR:?Set a private directory outside the repository}/anthropic_api_key

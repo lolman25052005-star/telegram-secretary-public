@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ -x .venv/Scripts/python.exe ]; then
+  exec .venv/Scripts/python.exe -X utf8 scripts/check.py --security-only --staged
+elif [ -x .venv/bin/python ]; then
+  exec .venv/bin/python scripts/check.py --security-only --staged
+else
+  printf '%s\n' 'Create the project .venv and install Gitleaks before committing.' >&2
+  exit 1
+fi

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f4f8fc">
+  <title>Секретарь</title>
+  <link rel="stylesheet" href="/miniapp/style.css">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module" src="/miniapp/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержимому</a>
+  <div id="demo-banner" class="demo-banner" hidden>Демонстрация · вымышленные данные · действия не отправляются боту</div>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Разделы секретаря">
+      <a class="brand" href="#overview" aria-label="Секретарь — помощник"><span class="brand-mark" aria-hidden="true">с</span><span>Секретарь<small>Ваш личный помощник</small></span></a>
+      <nav id="navigation" class="navigation" aria-label="Главные разделы"></nav>
+      <div class="rail-note"><span class="privacy-dot" aria-hidden="true"></span>Личное пространство<br><small>Доступно только вам</small></div>
+    </aside>
+    <div class="workspace">
+      <header class="app-header">
+        <div class="header-path"><button id="back" class="icon-button" aria-label="Назад" hidden>←</button><span id="section-label">Ваше пространство</span></div>
+        <div class="header-actions"><button id="refresh" class="icon-button" aria-label="Обновить данные" hidden>↻</button><span id="connection-state" class="connection-state" role="status">Подключение</span></div>
+      </header>
+      <main id="main" class="main-content" tabindex="-1" aria-busy="true">
+        <div class="loading-screen" role="status"><div class="brand-mark large" aria-hidden="true">с</div><h1>Подключаем секретаря</h1><p>Проверяем ваш доступ через Telegram.</p><div class="loading-track" aria-hidden="true"></div></div>
+      </main>
+      <footer class="app-footer">Секретарь · спокойно держит важное рядом</footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+  <noscript><p class="noscript">Для мини-приложения нужен JavaScript. Все функции также доступны через меню бота в Telegram.</p></noscript>
+</body>
+</html>
